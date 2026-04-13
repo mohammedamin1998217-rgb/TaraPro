@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TARA Pro - Advanced Trading Platform</title>
+    <style>
+        /* نفس الستايل بدون أي تغيير */
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #5b21b6;
+            --primary-soft: #f3efff;
+            --bg-main: #ffffff;
+            --bg-sub: #f8fafc;
+            --text-dark: #0f172a;
+            --text-gray: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+        
+        body { background-color: #f1f5f9; display: flex; justify-content: center; min-height: 100vh; color: var(--text-dark); }
+
+        .app-shell {
+            width: 100%; max-width: 450px; background-color: var(--bg-main);
+            min-height: 100vh; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.1); 
+            display: flex; flex-direction: column; overflow-x: hidden;
+            padding-bottom: 90px; 
+        }
+
+        .page-section { display: none; width: 100%; flex: 1; padding: 24px; animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .page-section.active { display: flex; flex-direction: column; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Login Interface Updates */
+        .brand-area { text-align: center; padding: 40px 0 20px; }
+        .logo-box { 
+            width: 85px; height: 85px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+            border-radius: 24px; display: flex; align-items: center; justify-content: center; 
+            font-size: 42px; font-weight: 800; color: white; margin: 0 auto 20px;
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+            cursor: pointer; transition: 0.3s;
+        }
+        .logo-box:active { transform: scale(0.9); }
+
+        .input-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+        .input-box label { font-size: 13px; font-weight: 700; color: var(--text-gray); margin-right: 4px; }
+        .input-box input, .input-box select { 
+            width: 100%; padding: 16px; border-radius: 16px; border: 1.5px solid var(--border); 
+            background: var(--bg-sub); outline: none; transition: 0.3s; font-size: 15px; text-align: right;
+        }
+        .input-box input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px var(--primary-soft); }
+
+        .btn-action { 
+            background: linear-gradient(to left, var(--primary), var(--primary-dark)); color: white; 
+            width: 100%; padding: 18px; border-radius: 18px; border: none; font-weight: 700; 
+            font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .btn-action:active { transform: scale(0.98); opacity: 0.9; }
+
+        /* Wallet Dashboard */
+        .wallet-card { 
+            padding: 28px; background: linear-gradient(135deg, #1e1b4b, #312e81, #4338ca); 
+            border-radius: 32px; color: white; margin-bottom: 25px;
+            box-shadow: 0 15px 30px rgba(67, 56, 202, 0.25);
+            position: relative; overflow: hidden;
+        }
+        .asset-main-label { font-size: 13px; opacity: 0.8; letter-spacing: 0.5px; }
+        .asset-main-val { font-size: 38px; font-weight: 800; margin: 12px 0; display: flex; align-items: baseline; gap: 8px; }
+        
+        .asset-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.15); }
+        .asset-sub-item span { font-size: 11px; opacity: 0.7; display: block; margin-bottom: 4px; }
+        .asset-sub-item b { font-size: 16px; font-weight: 600; }
+
+        /* Live Withdrawal Feed */
+        .live-feed-container {
+            background: var(--bg-sub); border-radius: 20px; padding: 15px; margin-bottom: 25px;
+            border: 1px solid var(--border); overflow: hidden; height: 110px; position: relative;
+        }
+        .feed-track { display: flex; flex-direction: column; animation: scrollFeed 15s linear infinite; }
+        .feed-track:hover { animation-play-state: paused; }
+        .feed-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+        @keyframes scrollFeed {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-70%); }
+        }
+
+        /* Quick Actions */
+        .action-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 30px; }
+        .action-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
+        .icon-circle { 
+            width: 58px; height: 58px; background: var(--primary-soft); border-radius: 20px; 
+            display: flex; align-items: center; justify-content: center; font-size: 24px; transition: 0.3s;
+        }
+        .action-btn:hover .icon-circle { transform: translateY(-3px); background: #ede9fe; }
+        .action-btn span { font-size: 12px; font-weight: 600; color: var(--text-dark); }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); 
+            width: 100%; max-width: 450px; height: 75px; background: white; 
+            display: none; justify-content: space-around; align-items: center; 
+            border-top: 1px solid var(--border); padding: 0 10px; z-index: 1000;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--text-gray); flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item span { font-size: 22px; }
+        .nav-item b { font-size: 11px; }
+
+        /* Market Section */
+        .market-card { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 18px; border: 1px solid var(--border); border-radius: 22px; 
+            margin-bottom: 14px; background: white;
+        }
+        .coin-info { display: flex; align-items: center; gap: 14px; }
+        .coin-icon { width: 44px; height: 44px; border-radius: 14px; }
+        .coin-meta b { font-size: 16px; display: block; }
+        .coin-meta small { color: var(--text-gray); font-size: 12px; }
+
+        /* Specialized Styles */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: var(--bg-sub); padding: 20px; border-radius: 20px; border: 1px solid var(--border); text-align: center; }
+        .stat-box b { display: block; font-size: 20px; color: var(--primary); }
+        .stat-box span { font-size: 12px; color: var(--text-gray); }
+
+        .task-card {
+            background: white; border: 1px solid var(--border); padding: 20px; border-radius: 22px; margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .task-btn { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+
+        /* Modern VIP Styles */
+        .vip-card-modern {
+            position: relative; overflow: hidden; border-radius: 28px;
+            padding: 24px; margin-bottom: 20px; display: flex; flex-direction: column;
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border: 1px solid var(--border); transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        .vip-card-modern::after {
+            content: ''; position: absolute; top: -50%; right: -50%; width: 100%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(124, 58, 237, 0.05), transparent);
+            transform: rotate(45deg); pointer-events: none;
+        }
+        .vip-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .vip-title-box { display: flex; flex-direction: column; }
+        .vip-name { font-size: 20px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px; }
+        .vip-badge-modern {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: white; padding: 4px 12px; border-radius: 10px; font-size: 12px; font-weight: bold; width: fit-content;
+        }
+        .vip-profit-area { display: flex; justify-content: space-between; align-items: flex-end; }
+        .profit-label { color: var(--text-gray); font-size: 12px; display: block; margin-bottom: 4px; }
+        .profit-val { font-size: 22px; font-weight: 800; color: var(--success); }
+        
+        .vip-req { 
+            font-size: 14px; 
+            font-weight: 800; 
+            color: #ffffff; 
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+            padding: 10px 18px; 
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+            text-align: center;
+        }
+
+        /* Profile Styles */
+        .profile-header { text-align: center; padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .avatar { width: 80px; height: 80px; background: var(--primary-soft); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 10px; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .profile-menu-item { display: flex; align-items: center; justify-content: space-between; padding: 18px; background: var(--bg-sub); border-radius: 18px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+        .profile-menu-item:active { background: #f1f5f9; }
+
+        .empty-state {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px; text-align: center; color: var(--text-gray);
+        }
+        .empty-icon { font-size: 60px; margin-bottom: 15px; opacity: 0.5; }
+
+        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .back-btn { font-size: 22px; cursor: pointer; padding: 5px; }
+
+        .security-banner {
+            background: #fffbeb; border: 1px solid #fef3c7; padding: 15px; border-radius: 15px; margin-bottom: 20px;
+            display: flex; gap: 12px; align-items: center; color: #92400e; font-size: 13px;
+        }
+
+        .activity-log-item {
+            background: white; border: 1px solid var(--border); padding: 20px; border-radius: 20px;
+            display: flex; align-items: center; gap: 15px; margin-bottom: 10px;
+        }
+
+        .history-card {
+            background: white; border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .status-badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; }
+        .status-success { background: #d1fae5; color: #065f46; }
+        
+        .header-icon {
+            font-size: 20px;
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+        .header-icon:active { background: var(--bg-sub); transform: scale(0.9); }
+
+        .net-selector { display:flex; gap:10px; background:#f1f5f9; padding:6px; border-radius:18px; margin-bottom:20px; }
+        .net-opt { flex:1; padding:12px; border:none; border-radius:14px; font-weight:bold; cursor:pointer; background: transparent; transition: 0.3s; color: var(--text-gray); }
+        .net-opt.active { background: white; color: var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; align-items: center;
+            justify-content: center; z-index: 2000; padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-card {
+            background: white; border-radius: 30px; width: 100%; max-width: 380px;
+            padding: 30px; text-align: center; animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-card h2 { color: var(--primary); margin-bottom: 15px; }
+        .modal-card p { color: var(--text-gray); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+
+        /* New Balance Badge */
+        .balance-badge {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 10px 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="modal-overlay" id="brand-modal" onclick="closeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="logo-box" style="width:60px; height:60px; font-size:28px; margin-bottom:15px;">T</div>
+        <h2>حول TARA PRO</h2>
+        <p>تعتبر <b>TARA PRO</b> منصة التداول والاستثمار الرقمي الرائدة، حيث تجمع بين ذكاء التداول الآلي وخطط الاستثمار عالية العائد. نحن نوفر بيئة آمنة للمتداولين للوصول إلى الأسواق العالمية مع نظام مكافآت VIP وحماية تشفير متقدمة للأصول.</p>
+        <button class="btn-action" onclick="closeModal()">فهمت ذلك</button>
+    </div>
+</div>
+
+<div class="app-shell">
+    
+    <section id="login-section" class="page-section active">
+        <div class="brand-area">
+            <div class="logo-box" onclick="openModal()">T</div>
+            <h2 style="font-size: 28px; color: var(--text-dark); margin-bottom: 5px;">TARA PRO</h2>
+            <p style="color: var(--text-gray); font-size: 15px;">منصة التداول الذكية للمحترفين</p>
+        </div>
+        
+        <div class="input-box">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="log-email" placeholder="example@domain.com">
+        </div>
+        
+        <div class="input-box">
+            <label>كلمة المرور</label>
+            <input type="password" id="log-pass" placeholder="••••••••">
+        </div>
+
+        <div class="input-box">
+            <label>كود الإحالة (اختياري)</label>
+            <input type="text" id="log-ref" placeholder="أدخل كود الدعوة">
+        </div>
+
+        <div class="input-box">
+            <label>التحقق الأمني</label>
+            <div style="display: flex; gap: 12px;">
+                <input type="text" id="log-captcha" placeholder="الرمز" style="flex: 1;">
+                <canvas id="cap-canv" width="110" height="52" onclick="initCaptcha()" style="background:#f1f5f9; border-radius:15px; cursor:pointer; border: 1px solid var(--border);"></canvas>
+            </div>
+        </div>
+        
+        <button class="btn-action" onclick="validateLogin()">دخول آمن</button>
+        
+        <p style="text-align:center; margin-top:20px; font-size:13px; color:var(--text-gray);">
+            ليس لديك حساب؟ <span style="color:var(--primary); font-weight:bold; cursor:pointer;">سجل الآن</span>
+        </p>
+    </section>
+
+    <section id="main-app" class="page-section">
+        <div class="header-nav">
+            <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="openModal()">
+                <div style="width:35px; height:35px; background:var(--primary); border-radius:10px; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">T</div>
+                <b style="font-size: 18px;">TARA PRO</b>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <div class="header-icon" title="تحميل التطبيق" onclick="alert('جارٍ تجهيز رابط تحميل التطبيق للأندرويد و iOS')">
+                    📲
+                </div>
+                <div class="header-icon" title="الدعم الفني" onclick="window.open('https://t.me/+leVWBwQDzms0YmU0', '_blank')">
+                    🎧
+                </div>
+            </div>
+        </div>
+
+        <div class="wallet-card">
+            <span class="asset-main-label">إجمالي أصول المحفظة (USDT)</span>
+            <div class="asset-main-val">0.00 <span style="font-size:18px; font-weight:400; opacity:0.8;">USDT</span></div>
+            <div class="asset-sub-grid">
+                <div class="asset-sub-item"><span>رصيد الإيداع</span><b>0.00 <small>USDT</small></b></div>
+                <div class="asset-sub-item" style="border-right: 1px solid rgba(255,255,255,0.1); padding-right:15px;"><span>أصولي الحالية</span><b>0.00 <small>USDT</small></b></div>
+            </div>
+        </div>
+
+        <div class="action-container">
+            <div class="action-btn" onclick="showPage('deposit-page')"><div class="icon-circle" style="color: #0ea5e9; background: #e0f2fe;">📥</div><span>إيداع</span></div>
+            <div class="action-btn" onclick="showPage('withdraw-page')"><div class="icon-circle" style="color: #8b5cf6; background: #f5f3ff;">📤</div><span>سحب</span></div>
+            <div class="action-btn" onclick="showPage('transfer-page')"><div class="icon-circle" style="color: #ec4899; background: #fdf2f8;">🔄</div><span>نقل</span></div>
+            <div class="action-btn" onclick="showPage('vip-page')"><div class="icon-circle" style="color: #f59e0b; background: #fffbeb;">👑</div><span>VIP</span></div>
+        </div>
+
+        <h3 style="font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <span style="color: var(--success);">●</span> سحوبات مباشرة
+        </h3>
+        <div class="live-feed-container">
+            <div class="feed-track" id="live-withdrawal-feed"></div>
+        </div>
+
+        <h3 style="font-size: 18px; margin-bottom: 15px;">الأسواق النشطة</h3>
+        <div id="market-list"></div>
+    </section>
+
+    <section id="withdrawal-history" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('profile-page')">➡️</span><b>سجل السحوبات</b><span></span></div>
+        <div id="history-container"></div>
+    </section>
+
+    <section id="security-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('profile-page')">➡️</span><b>إعدادات الأمان</b><span></span></div>
+        <div class="security-banner">
+            <span>🛡️</span>
+            <p>نحن نحمي حسابك بأحدث تقنيات التشفير. تأكد من عدم مشاركة بياناتك مع أي شخص.</p>
+        </div>
+        <div class="profile-menu-item" onclick="showPage('change-pass-page')">
+            <div><span>🔑</span> <b style="margin-right:10px;">تغيير كلمة السر</b></div>
+            <span>⬅️</span>
+        </div>
+        <div class="profile-menu-item" onclick="alert('مفعل تلقائياً')">
+            <div><span>📱</span> <b style="margin-right:10px;">توثيق الجهاز</b></div>
+            <span style="color:var(--success); font-weight:bold; font-size:12px;">نشط</span>
+        </div>
+        <div class="profile-menu-item" onclick="showPage('activity-log-page')">
+            <div><span>🔒</span> <b style="margin-right:10px;">سجل النشاط</b></div>
+            <span>⬅️</span>
+        </div>
+    </section>
+
+    <section id="activity-log-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('security-page')">➡️</span><b>سجل النشاط</b><span></span></div>
+        <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 20px;">آخر عمليات تسجيل الدخول للحساب:</p>
+        <div id="activity-container">
+             <div class="activity-log-item">
+                <div style="font-size: 24px;">🌐</div>
+                <div>
+                    <b id="last-login-time" style="display:block; font-size:15px; color:var(--text-dark);">اليوم، 10:42 PM</b>
+                    <small style="color:var(--success); font-weight:600;">نجاح تسجيل الدخول - (الجلسة الحالية)</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="profile-page" class="page-section">
+        <div class="header-nav"><span></span><b>حسابي</b><span></span></div>
+        <div class="profile-header">
+            <div class="avatar">👤</div>
+            <b id="user-email-display" style="font-size: 18px;">user@example.com</b>
+            <p style="color: var(--text-gray); font-size: 13px; margin-top: 5px;">ID: 88294021</p>
+        </div>
+        <div class="profile-menu-item" onclick="showPage('withdrawal-history')"><div><span>💰</span> <b style="margin-right:10px;">سجل السحوبات</b></div> <span>⬅️</span></div>
+        <div class="profile-menu-item" onclick="showPage('deposit-history')"><div><span>💳</span> <b style="margin-right:10px;">سجل الإيداعات</b></div> <span>⬅️</span></div>
+        <div class="profile-menu-item" onclick="showPage('security-page')"><div><span>🛡️</span> <b style="margin-right:10px;">إعدادات الأمان</b></div> <span>⬅️</span></div>
+        <div class="profile-menu-item" onclick="logoutUser()" style="color: var(--danger);"><div><span>🚪</span> <b style="margin-right:10px;">تسجيل الخروج</b></div></div>
+    </section>
+
+    <section id="tasks-page" class="page-section">
+        <div class="header-nav"><span></span><b>المهام اليومية</b><span></span></div>
+        <div class="stats-grid"><div class="stat-box"><b>0/0</b><span>المهام المكتملة</span></div><div class="stat-box"><b>0.00</b><span>أرباح اليوم</span></div></div>
+        <div id="task-list-container"></div>
+    </section>
+
+    <section id="vip-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('main-app')">➡️</span><b>خطط الاستثمار VIP</b><span></span></div>
+        <div id="vip-list-container"></div>
+    </section>
+
+    <section id="team-page" class="page-section">
+        <div class="header-nav"><span></span><b>فريقي</b><span></span></div>
+        <div class="invite-box" style="background:var(--bg-sub); padding:20px; border-radius:24px; text-align:center; border:1px solid var(--border); margin-bottom:20px;">
+            <p style="font-size:13px; color:var(--text-gray); margin-bottom:10px;">كود الدعوة</p>
+            <b style="font-size:24px; color:var(--primary); letter-spacing:2px;">TARA8829</b>
+            <button class="btn-action" style="padding:10px; margin-top:15px; font-size:14px;" onclick="copyText('TARA8829')">نسخ الرابط</button>
+        </div>
+        <div class="stats-grid"><div class="stat-box"><b>0</b><span>أعضاء الفريق</span></div><div class="stat-box"><b>0.00</b><span>عمولة الفريق</span></div></div>
+    </section>
+
+    <section id="deposit-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('main-app')">➡️</span><b>مركز الإيداع</b><span></span></div>
+        <div class="net-selector">
+            <button id="t-trc-dep" onclick="toggleNetDep('TRC20')" class="net-opt active">TRC20</button>
+            <button id="t-bep-dep" onclick="toggleNetDep('BEP20')" class="net-opt">BEP20</button>
+        </div>
+        <div style="background:white; border:1px solid var(--border); border-radius:28px; padding:30px; text-align:center;">
+            <p id="net-name" style="color:var(--primary); font-weight:bold; margin-bottom:15px;"></p>
+            <div style="background:white; padding:15px; display:inline-block; border-radius:20px; border:1px solid #f1f5f9; margin-bottom:20px;"><img id="qr-display" src="" style="width:180px; height:180px;"></div>
+            <div onclick="copyTextFromElement()" style="background:var(--bg-sub); padding:18px; border-radius:18px; border:1.5px dashed var(--primary); cursor:pointer;"><small style="color:var(--text-gray); display:block; margin-bottom:5px;">اضغط لنسخ العنوان</small><b id="addr-val" style="font-family:monospace; font-size:13px; word-break:break-all; color:var(--text-dark);"></b></div>
+        </div>
+    </section>
+
+    <section id="change-pass-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('security-page')">➡️</span><b>تغيير كلمة السر</b><span></span></div>
+        <div class="input-box"><label>كلمة السر القديمة</label><input type="password" id="old-pass" placeholder="••••••••"></div>
+        <div class="input-box"><label>كلمة السر الجديدة</label><input type="password" id="new-pass" placeholder="••••••••"></div>
+        <div class="input-box"><label>تأكيد كلمة السر</label><input type="password" id="confirm-pass" placeholder="••••••••"></div>
+        <button class="btn-action" onclick="processChangePass()">تحديث كلمة السر</button>
+    </section>
+
+    <section id="withdraw-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('main-app')">➡️</span><b>سحب الأصول</b><span></span></div>
+        
+        <div class="balance-badge">
+            <span>الكمية القابلة للسحب:</span>
+            <b id="available-balance">0.00 USDT</b>
+        </div>
+
+        <label style="font-size: 13px; font-weight: 700; color: var(--text-gray); margin-bottom: 8px; display: block;">اختر الشبكة</label>
+        <div class="net-selector">
+            <button id="w-trc" onclick="toggleWithdrawNet('TRC20')" class="net-opt active">TRC20</button>
+            <button id="w-bep" onclick="toggleWithdrawNet('BEP20')" class="net-opt">BEP20</button>
+        </div>
+
+        <div class="input-box">
+            <label>عنوان المحفظة (<span id="selected-net-label">TRC20</span>)</label>
+            <input type="text" id="withdraw-addr" placeholder="أدخل العنوان هنا">
+        </div>
+        <div class="input-box">
+            <label>الكمية</label>
+            <input type="number" id="withdraw-amount" placeholder="أدنى حد 10 USDT">
+        </div>
+        <div style="background: var(--bg-sub); padding: 15px; border-radius: 15px; margin-bottom: 20px; font-size: 13px; color: var(--text-gray);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>رسوم السحب:</span><b style="color:var(--danger);">1.00 USDT</b></div>
+            <div style="display:flex; justify-content:space-between;"><span>يصلك تقريباً:</span><b style="color:var(--success);" id="final-amount">0.00 USDT</b></div>
+        </div>
+        <button class="btn-action" onclick="processWithdraw()">تأكيد السحب</button>
+    </section>
+
+    <section id="transfer-page" class="page-section">
+        <div class="header-nav"><span class="back-btn" onclick="showPage('main-app')">➡️</span><b>نقل داخلي</b><span></span></div>
+        <div class="input-box"><label>البريد الإلكتروني للمستلم</label><input type="email" placeholder="user@example.com"></div>
+        <div class="input-box"><label>المبلغ</label><input type="number" placeholder="0.00"></div>
+        <button class="btn-action" style="background:#1e293b;" onclick="alert('تم النقل بنجاح')">إرسال فوري</button>
+    </section>
+
+    <section id="deposit-history" class="page-section"><div class="header-nav"><span class="back-btn" onclick="showPage('profile-page')">➡️</span><b>سجل الإيداعات</b><span></span></div><div class="empty-state"><div class="empty-icon">🏦</div><b>لم تقم بعملية إيداع بعد</b></div></section>
+
+    <nav class="bottom-nav" id="main-nav">
+        <div class="nav-item active" onclick="showPage('main-app')"><span>🏠</span><b>الرئيسية</b></div>
+        <div class="nav-item" onclick="showPage('tasks-page')"><span>📋</span><b>المهام</b></div>
+        <div class="nav-item" onclick="showPage('vip-page')"><span>💎</span><b>العضوية</b></div>
+        <div class="nav-item" onclick="showPage('team-page')"><span>👥</span><b>الفريق</b></div>
+        <div class="nav-item" onclick="showPage('profile-page')"><span>👤</span><b>حسابي</b></div>
+    </nav>
+
+</div>
+
+<script>
+    // ---------- البيانات والثوابت ----------
+    let currentCode = "";
+    let selectedWithdrawNet = "TRC20";
+    let isSubscribed = false;
+    let userBalance = 0.00;
+    let currentUserEmail = "";
+
+    const markets = [
+        { s: 'BTC', n: 'Bitcoin', p: '69,420.50', c: '+2.15%', i: 'https://cryptologos.cc/logos/bitcoin-btc-logo.png' },
+        { s: 'ETH', n: 'Ethereum', p: '3,842.12', c: '+1.80%', i: 'https://cryptologos.cc/logos/ethereum-eth-logo.png' },
+        { s: 'BNB', n: 'Binance Coin', p: '592.30', c: '-0.42%', i: 'https://cryptologos.cc/logos/bnb-bnb-logo.png' }
+    ];
+
+    const vips = [{ lv: 1, d: 51, r: 21 }, { lv: 2, d: 100, r: 40 }, { lv: 3, d: 200, r: 80 }, { lv: 4, d: 400, r: 160 }, { lv: 5, d: 800, r: 320 }, { lv: 6, d: 1600, r: 640 }, { lv: 7, d: 3200, r: 1280 }];
+
+    const fakeWithdrawals = [
+        { user: "user***21", amount: "1280.00", time: "منذ دقيقة" },
+        { user: "ali***99", amount: "40.00", time: "منذ 3 دقائق" },
+        { user: "vip***07", amount: "320.00", time: "منذ 5 دقائق" },
+        { user: "moha***44", amount: "640.00", time: "منذ 8 دقائق" },
+        { user: "tara***11", amount: "160.00", time: "منذ 10 دقائق" },
+        { user: "khal***88", amount: "21.00", time: "منذ 12 دقيقة" }
+    ];
+
+    // ---------- دوال توليد عنوان فريد لكل مستخدم ----------
+    function generateUserDepositAddress(email, network) {
+        if (!email) email = "guest@tara.pro";
+        // إنشاء هاش بسيط من الإيميل
+        let hash = 0;
+        for (let i = 0; i < email.length; i++) {
+            hash = ((hash << 5) - hash) + email.charCodeAt(i);
+            hash |= 0; // تحويل إلى 32-bit integer
+        }
+        let hashStr = Math.abs(hash).toString(16).padStart(8, '0').slice(0, 8);
+        
+        if (network === 'TRC20') {
+            // عنوان TRC20 يبدأ بـ T وطوله 34
+            let base = "T" + hashStr.toUpperCase();
+            while (base.length < 34) base += Math.floor(Math.random() * 10).toString();
+            return base.substring(0, 34);
+        } else {
+            // عنوان BEP20 يبدأ بـ 0x وطوله 42
+            let base = "0x" + hashStr.toLowerCase();
+            while (base.length < 42) base += Math.floor(Math.random() * 16).toString(16);
+            return base.substring(0, 42);
+        }
+    }
+
+    function getUserDepositAddress(network) {
+        const email = localStorage.getItem('tara_user_email') || 'guest@tara.pro';
+        const storageKey = `deposit_address_${network}_${email}`;
+        let addr = localStorage.getItem(storageKey);
+        if (!addr) {
+            addr = generateUserDepositAddress(email, network);
+            localStorage.setItem(storageKey, addr);
+        }
+        return addr;
+    }
+
+    // ---------- دوال واجهة المستخدم ----------
+    function openModal() { document.getElementById('brand-modal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('brand-modal').style.display = 'none'; }
+
+    function checkLoginStatus() {
+        const savedUser = localStorage.getItem('tara_user_email');
+        if (savedUser) {
+            setupUserSession(savedUser);
+            showPage('main-app');
+        } else {
+            initCaptcha();
+        }
+    }
+
+    function setupUserSession(email) {
+        currentUserEmail = email;
+        document.getElementById('user-email-display').innerText = email;
+        document.getElementById('main-nav').style.display = 'flex';
+        const loginTime = localStorage.getItem('tara_last_login') || new Date().toLocaleString('ar-EG');
+        document.getElementById('last-login-time').innerText = loginTime;
+    }
+
+    function validateLogin() {
+        const email = document.getElementById('log-email').value;
+        const pass = document.getElementById('log-pass').value;
+        const cap = document.getElementById('log-captcha').value;
+        const ref = document.getElementById('log-ref').value;
+        
+        if(!email || !pass) { alert("أكمل البيانات"); return; }
+        if(cap !== currentCode) { alert("رمز التحقق خطأ"); initCaptcha(); return; }
+        
+        if(ref) console.log("Referral Code Used:", ref);
+        const now = new Date().toLocaleString('ar-EG');
+        
+        localStorage.setItem('tara_user_email', email);
+        localStorage.setItem('tara_last_login', now);
+        
+        // توليد عناوين الإيداع الفريدة مسبقاً
+        getUserDepositAddress('TRC20');
+        getUserDepositAddress('BEP20');
+        
+        setupUserSession(email);
+        showPage('main-app');
+    }
+
+    function logoutUser() {
+        localStorage.removeItem('tara_user_email');
+        localStorage.removeItem('tara_last_login');
+        location.reload();
+    }
+
+    function initCaptcha() {
+        const c = document.getElementById('cap-canv');
+        if(!c) return;
+        const ctx = c.getContext('2d');
+        currentCode = Math.floor(1000 + Math.random() * 9000).toString();
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.font = "bold 24px 'Courier New'"; ctx.fillStyle = "#7c3aed"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(currentCode, 55, 26);
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        const targetPage = document.getElementById(id);
+        if(targetPage) targetPage.classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        const navMap = { 'main-app': 0, 'tasks-page': 1, 'vip-page': 2, 'team-page': 3, 'profile-page': 4 };
+        if(navMap[id] !== undefined) document.querySelectorAll('.nav-item')[navMap[id]].classList.add('active');
+
+        if(id === 'main-app') { renderMarkets(); renderLiveFeed(); }
+        if(id === 'vip-page') renderVIPs();
+        if(id === 'tasks-page') renderTasks();
+        if(id === 'deposit-page') toggleNetDep('TRC20');
+        if(id === 'withdraw-page') {
+             toggleWithdrawNet('TRC20');
+             document.getElementById('available-balance').innerText = userBalance.toFixed(2) + " USDT";
+        }
+        if(id === 'withdrawal-history') renderHistory();
+        
+        window.scrollTo(0,0);
+    }
+
+    function toggleNetDep(type) {
+        document.getElementById('t-trc-dep').classList.toggle('active', type === 'TRC20');
+        document.getElementById('t-bep-dep').classList.toggle('active', type === 'BEP20');
+        
+        const addr = getUserDepositAddress(type);
+        document.getElementById('net-name').innerText = type === 'TRC20' ? 'بروتوكول Tron (TRC20)' : 'بروتوكول Binance (BEP20)';
+        document.getElementById('addr-val').innerText = addr;
+        document.getElementById('qr-display').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${addr}`;
+    }
+
+    function toggleWithdrawNet(type) {
+        selectedWithdrawNet = type;
+        document.getElementById('w-trc').classList.toggle('active', type === 'TRC20');
+        document.getElementById('w-bep').classList.toggle('active', type === 'BEP20');
+        document.getElementById('selected-net-label').innerText = type;
+        document.getElementById('withdraw-addr').placeholder = type === 'TRC20' ? 'T...' : '0x...';
+    }
+
+    function renderLiveFeed() {
+        const container = document.getElementById('live-withdrawal-feed');
+        if(!container) return;
+        container.innerHTML = fakeWithdrawals.map(w => `
+            <div class="feed-item">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="width:30px; height:30px; background:var(--primary-soft); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px;">👤</div>
+                    <b style="font-size:13px;">${w.user}</b>
+                </div>
+                <div style="text-align:left;">
+                    <b style="color:var(--success); font-size:13px;">+${w.amount} USDT</b>
+                    <div style="font-size:10px; color:var(--text-gray);">${w.time}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('history-container');
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">💰</div><b>لا توجد عمليات سحب حالية</b></div>`;
+    }
+
+    function renderTasks() {
+        const container = document.getElementById('task-list-container');
+        if(!isSubscribed) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔒</div>
+                    <b style="color:var(--text-dark);">المهام مقفلة</b>
+                    <p style="font-size:13px; margin-top:10px;">يجب عليك تفعيل باقة VIP أولاً لبدء جني الأرباح اليومية.</p>
+                    <button class="btn-action" style="margin-top:20px; width:200px;" onclick="showPage('vip-page')">عرض باقات VIP</button>
+                </div>
+            `;
+            return;
+        }
+        const tasks = [{ id: 1, name: 'مهمة التداول اليومية', reward: '4.20 USDT' },{ id: 2, name: 'تحليل بيانات السوق', reward: '4.20 USDT' }];
+        container.innerHTML = tasks.map(t => `<div class="task-card"><div><b>${t.name}</b><br><small style="color:var(--success);">مكافأة: ${t.reward}</small></div><button class="task-btn" onclick="alert('تم تنفيذ المهمة')">تنفيذ</button></div>`).join('');
+    }
+
+    function renderMarkets() {
+        document.getElementById('market-list').innerHTML = markets.map(m => `<div class="market-card"><div class="coin-info"><img src="${m.i}" class="coin-icon"><div class="coin-meta"><b>${m.s}/USDT</b><small>${m.n}</small></div></div><div style="text-align:left;"><b>${m.p}</b><span style="color:${m.c.startsWith('+')? 'var(--success)':'var(--danger)'}; font-size:12px; display:block;">${m.c}</span></div></div>`).join('');
+    }
+
+    function renderVIPs() {
+        document.getElementById('vip-list-container').innerHTML = vips.map(v => `
+            <div class="vip-card-modern" onclick="showPage('deposit-page')">
+                <div class="vip-header">
+                    <div class="vip-title-box">
+                        <span class="vip-badge-modern">LEVEL ${v.lv}</span>
+                        <b class="vip-name">TARA ELITE VIP</b>
+                    </div>
+                    <div class="vip-req">
+                        فتح المستوى<br>
+                        ${v.d} USDT
+                    </div>
+                </div>
+                <div class="vip-profit-area">
+                    <div>
+                        <span class="profit-label">الأرباح اليومية المتوقعة</span>
+                        <b class="profit-val">+${v.r} USDT</b>
+                    </div>
+                    <div style="font-size: 24px;">💎</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function processWithdraw() {
+        const addr = document.getElementById('withdraw-addr').value;
+        const amount = document.getElementById('withdraw-amount').value;
+        if(!addr || !amount) { alert("يرجى إكمال البيانات"); return; }
+        if(amount < 10) { alert("الحد الأدنى للسحب هو 10 USDT"); return; }
+        if(amount > userBalance) { alert("الرصيد غير كافٍ"); return; }
+        alert(`تم تقديم طلب سحب بقيمة ${amount} USDT عبر شبكة ${selectedWithdrawNet} بنجاح. سيتم المعالجة قريباً.`);
+        showPage('main-app');
+    }
+
+    document.getElementById('withdraw-amount')?.addEventListener('input', function(e) {
+        const val = parseFloat(e.target.value) || 0;
+        const final = val > 1 ? (val - 1).toFixed(2) : "0.00";
+        document.getElementById('final-amount').innerText = final + " USDT";
+    });
+
+    function copyText(text) { navigator.clipboard.writeText(text).then(() => alert("تم النسخ بنجاح")); }
+    function copyTextFromElement() { copyText(document.getElementById('addr-val').innerText); }
+    function processChangePass() { alert("تم تحديث كلمة السر بنجاح!"); showPage('security-page'); }
+
+    window.onload = checkLoginStatus;
+</script>
+
+</body>
+</html>
